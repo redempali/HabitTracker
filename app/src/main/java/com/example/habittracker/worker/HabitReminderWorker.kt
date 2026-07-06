@@ -12,8 +12,16 @@ import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.habittracker.MainActivity
-import com.example.habittracker.worker.HabitActionReceiver
 
+/**
+ * 习惯提醒 Worker：到达设定时间后发送系统通知。
+ *
+ * 通知包含两个交互入口：
+ * - 点击通知体 → 打开 [MainActivity]
+ * - 「立即打卡」按钮 → 触发 [HabitActionReceiver] 直接完成打卡
+ *
+ * 注意：当前实现为一次性任务；如需每日重复，Worker 完成后需重新 schedule。
+ */
 class HabitReminderWorker(
     context: Context,
     params: WorkerParameters
@@ -28,12 +36,10 @@ class HabitReminderWorker(
         }
 
         sendNotification(habitId, habitName)
-
-        // 任务完成后，如果需要每天重复，我们在外部调度时使用 PeriodicWork
-        // 或者在这里手动开启下一天的任务（此处建议在调度器里统一处理）
         return Result.success()
     }
 
+    /** 构建并展示高优先级通知，同时注册通知渠道（Android 8+） */
     private fun sendNotification(habitId: Long, habitName: String) {
         val context = applicationContext
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -50,7 +56,7 @@ class HabitReminderWorker(
             context, habitId.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // “立即打卡”按钮动作
+        // 「立即打卡」广播动作
         val actionIntent = Intent(context, HabitActionReceiver::class.java).apply {
             putExtra("habitId", habitId)
         }
@@ -68,6 +74,7 @@ class HabitReminderWorker(
             .addAction(R.drawable.ic_menu_edit, "立即打卡", actionPendingIntent)
             .build()
 
+        // 使用 habitId 作为 notificationId，同一习惯的新通知会覆盖旧通知
         nm.notify(habitId.toInt(), notification)
     }
 }

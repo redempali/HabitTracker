@@ -10,18 +10,30 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
+/**
+ * AI 助手封装，通过阿里云百炼 OpenAI 兼容接口调用 DeepSeek 模型。
+ *
+ * 提供两个能力：
+ * 1. [fetchEncouragement] — 打卡后生成个性化鼓励语
+ * 2. [decomposeGoal] — 将大目标拆解为可执行的微习惯列表
+ *
+ * API Key 从 [BuildConfig.ALIYUN_KEY] 读取，网络请求在 IO 线程执行。
+ */
 object HabitAiAssistant {
-    // 阿里云百炼的 OpenAI 兼容接口地址
+    /** 阿里云百炼 OpenAI 兼容 Chat Completions 端点 */
     private const val BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
     private val client = OkHttpClient()
 
+    /**
+     * 根据习惯名称和当前连胜天数，请求 AI 生成一句简短鼓励语。
+     *
+     * 网络失败或 API 异常时返回本地兜底文案，不向上抛出异常。
+     */
     suspend fun fetchEncouragement(habitName: String, streak: Int): String =
         withContext(Dispatchers.IO) {
         val apiKey = BuildConfig.ALIYUN_KEY
 
-        // 构建符合 OpenAI 格式的 JSON
         val json = JSONObject().apply {
-            // 这里填写你在百炼模型库中看到的标识，例如 deepseek-v3
             put("model", "deepseek-v3")
             put("messages", JSONArray().apply {
                 put(JSONObject().apply {
@@ -59,6 +71,12 @@ object HabitAiAssistant {
         }
     }
 
+    /**
+     * 将用户输入的大目标拆解为 2~5 个微习惯。
+     *
+     * 要求模型仅返回 JSON 字符串数组；响应中会清洗 Markdown 代码块标记。
+     * 解析失败时返回空列表。
+     */
     suspend fun decomposeGoal(goal: String): List<String> = withContext(Dispatchers.IO) {
         val apiKey = BuildConfig.ALIYUN_KEY
 
@@ -98,7 +116,7 @@ object HabitAiAssistant {
                 val content = jsonRes.getJSONArray("choices")
                     .getJSONObject(0).getJSONObject("message").getString("content")
 
-                // 简单清洗：防止AI输出带有Markdown代码块
+                // 清洗 AI 可能包裹的 ```json ... ``` Markdown 代码块
                 val cleanJson = content.replace("```json", "").replace("```", "").trim()
                 val jsonArray = JSONArray(cleanJson)
                 List(jsonArray.length()) { jsonArray.getString(it) }

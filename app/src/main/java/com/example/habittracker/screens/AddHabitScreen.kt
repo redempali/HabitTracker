@@ -30,6 +30,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.habittracker.viewmodel.MainViewModel
 
+/**
+ * 新建 / 编辑习惯页。
+ *
+ * - [habitId] 为 null 时进入新建模式，否则加载已有习惯数据
+ * - 支持 AI 目标拆解、重复周期选择、滚轮时间选择器
+ * - 保存后通过 [onHabitSaved] 回调触发通知权限检查
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddHabitScreen(
@@ -352,6 +359,7 @@ fun AddHabitScreen(
     }
 }
 
+/** 水平滚动的颜色选择器（预留组件，当前未在表单中使用） */
 @Composable
 fun ColorPicker(selectedColor: Int, onColorSelected: (Int) -> Unit) {
     val colors =
@@ -425,6 +433,11 @@ fun ColorPicker(selectedColor: Int, onColorSelected: (Int) -> Unit) {
     }
 }
 
+/**
+ * 滚轮式选择器，用于时间选择对话框中的小时/分钟列。
+ *
+ * 滚动停止后自动吸附到最近项并回调 [onItemSelected]。
+ */
 @Composable
 fun WheelPicker(
     items: List<String>,

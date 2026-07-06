@@ -33,6 +33,11 @@ import kotlin.math.ceil
 import java.text.SimpleDateFormat
 import java.util.*
 
+/**
+ * 习惯详情页：展示累计打卡、当前连胜、近 7 天趋势图和月历。
+ *
+ * 月历支持左右切换月份；点击日期可补签或取消该日打卡。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
@@ -201,6 +206,12 @@ fun DetailScreen(
     }
 }
 
+/**
+ * 简易月历网格：7 列布局，支持月份切换和日期点击。
+ *
+ * @param logDateSet 已打卡日期集合，O(1) 查询
+ * @param onDateClick 点击日期回调；已有记录则删除，否则补签
+ */
 @Composable
 fun SimpleCalendarGrid(logDateSet: Set<String>, habitColor: Color, onDateClick: (String) -> Unit) {
     val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
@@ -232,6 +243,7 @@ fun SimpleCalendarGrid(logDateSet: Set<String>, habitColor: Color, onDateClick: 
             set(Calendar.MILLISECOND, 0)
         }
         val daysInMonth = startOfMonth.getActualMaximum(Calendar.DAY_OF_MONTH)
+        // 将 Calendar 的周日=1 转换为以周一为起点的 leading blank 数量
         val firstDayOfWeek = startOfMonth.get(Calendar.DAY_OF_WEEK) // 1=周日 ... 7=周六
         val leadingBlanks = (firstDayOfWeek + 5) % 7 // 转换为周一=0 ... 周日=6
         val totalCellCount = (ceil((leadingBlanks + daysInMonth) / 7.0) * 7).toInt()
@@ -351,6 +363,7 @@ fun SimpleCalendarGrid(logDateSet: Set<String>, habitColor: Color, onDateClick: 
     }
 }
 
+/** 月历单元格：空白占位或具体日期 */
 private sealed interface CalendarDayCell {
     data object Empty : CalendarDayCell
     data class Day(val dayNumber: Int, val date: String) : CalendarDayCell

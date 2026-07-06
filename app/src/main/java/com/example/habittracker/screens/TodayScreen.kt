@@ -19,6 +19,12 @@ import com.example.habittracker.viewmodel.MainViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+/**
+ * 今日打卡页（底部 Tab「今日」，应用起始页）。
+ *
+ * 根据当前星期几过滤 [HabitEntity.selectedDays]，仅展示今天需要完成且已启用的习惯。
+ * 打卡成功后通过 Snackbar 展示 AI 鼓励语（监听 [MainViewModel.aiMessage]）。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayScreen(
@@ -31,8 +37,7 @@ fun TodayScreen(
     val topDate = SimpleDateFormat("MM/dd", Locale.getDefault()).format(Date())
     val weekText = SimpleDateFormat("EEEE", Locale.CHINA).format(Date())
 
-    // 过滤出今天需要打卡且未完成的习惯
-    // 获取当前是周几 (1=周一, 7=周日)
+    // Calendar.DAY_OF_WEEK: 1=周日 … 7=周六；转换为应用内 1=周一 … 7=周日
     val calendar = Calendar.getInstance()
     val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
     val myDayOfWeek = if (dayOfWeek == Calendar.SUNDAY) 7 else dayOfWeek - 1
@@ -125,6 +130,11 @@ fun TodayScreen(
     }
 }
 
+/**
+ * 今日习惯卡片：已完成时背景变绿，右侧按钮切换打卡/撤销。
+ *
+ * @param isDone 是否已在今天打卡（比较 lastCheckDate 与 todayStr）
+ */
 @Composable
 fun TodayHabitCard(
     habit: HabitEntity,

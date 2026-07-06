@@ -1,4 +1,15 @@
 package com.example.habittracker.ui.theme
+
+/**
+ * Material 3 主题色定义。
+ *
+ * 遵循 Material Theme Builder 生成的色板结构，包含：
+ * - Light / Dark 基础配色
+ * - Medium / High Contrast 变体（供无障碍场景使用）
+ *
+ * 命名规则：`{角色}{Light|Dark}[MediumContrast|HighContrast]`
+ * 角色包括 primary、secondary、tertiary、surface、outline 等。
+ */
 import androidx.compose.ui.graphics.Color
 
 val primaryLight = Color(0xFF4C662B)

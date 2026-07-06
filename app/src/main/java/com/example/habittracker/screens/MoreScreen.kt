@@ -54,6 +54,12 @@ import androidx.compose.ui.unit.dp
 import com.example.habittracker.data.RewardPlanEntity
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * 「更多」页：积分概览、奖励计划管理、导出与夜间模式开关。
+ *
+ * 所有业务操作通过回调委托给 MainActivity 注入的 ViewModel 方法，
+ * 本 Composable 仅负责 UI 状态（对话框、Snackbar）管理。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen(
@@ -176,6 +182,7 @@ fun MoreScreen(
     }
 }
 
+/** 导出格式确认对话框（当前仅支持 Excel 兼容 HTML） */
 @Composable
 private fun ExportFormatDialog(
     onDismiss: () -> Unit,
@@ -193,6 +200,7 @@ private fun ExportFormatDialog(
     )
 }
 
+/** 新建奖励计划对话框 */
 @Composable
 private fun AddRewardPlanDialog(
     onDismiss: () -> Unit,
@@ -246,6 +254,7 @@ private fun AddRewardPlanDialog(
     )
 }
 
+/** 编辑已有奖励计划对话框 */
 @Composable
 private fun EditRewardPlanDialog(
     initialPlan: RewardPlanEntity,
@@ -306,6 +315,7 @@ private fun EditRewardPlanDialog(
     )
 }
 
+/** 「更多」页主体内容：积分卡片 + 奖励列表 + 工具栏 */
 @Composable
 private fun MoreScreenContent(
     availablePoints: Int,
@@ -439,6 +449,7 @@ private fun MoreScreenContent(
     }
 }
 
+/** 方形工具入口卡片（导出、夜间模式等） */
 @Composable
 private fun ToolCard(
     modifier: Modifier = Modifier,
@@ -489,6 +500,7 @@ private fun ToolCard(
     }
 }
 
+/** 单条奖励计划卡片：点击编辑，右侧兑换/删除 */
 @Composable
 private fun RewardPlanCard(
     plan: RewardPlanEntity,

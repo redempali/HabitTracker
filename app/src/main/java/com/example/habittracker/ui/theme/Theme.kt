@@ -1,4 +1,12 @@
 package com.example.habittracker.ui.theme
+
+/**
+ * 应用 Compose 主题入口。
+ *
+ * [AppTheme] 根据 [darkTheme] 选择明/暗色方案；
+ * [dynamicColor] 为 true 且在 Android 12+ 时可使用系统动态取色。
+ * MainActivity 中已将 dynamicColor 设为 false，使用自定义绿色主题。
+ */
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -251,6 +259,7 @@ val unspecified_scheme = ColorFamily(
     Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified
 )
 
+/** 应用根主题 Composable，包裹所有 UI 内容 */
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

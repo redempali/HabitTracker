@@ -21,10 +21,16 @@ import com.example.habittracker.ui.theme.outlineLight
 import com.example.habittracker.ui.theme.primaryLight
 import com.example.habittracker.viewmodel.MainViewModel
 
+/**
+ * 习惯管理页（底部 Tab「习惯」）。
+ *
+ * 展示全部习惯的列表，支持启用/禁用、编辑、删除和跳转详情。
+ * 空列表时显示引导文案。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    viewModel: MainViewModel, // 移除默认初始化，接收外部传入
+    viewModel: MainViewModel,
     onNavigateToDetail: (Long) -> Unit,
     onNavigateToAdd: () -> Unit,
     onNavigateToEdit: (Long) -> Unit
@@ -90,6 +96,11 @@ fun HomeScreen(
     }
 }
 
+/**
+ * 单个习惯卡片：左侧开关、中间名称/时间、右侧编辑/删除。
+ *
+ * 禁用状态下卡片不可点击进入详情，避免误操作。
+ */
 @Composable
 fun HabitCard(
     habit: HabitEntity,

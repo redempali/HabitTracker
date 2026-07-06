@@ -37,6 +37,15 @@ import com.example.habittracker.screens.*
 import com.example.habittracker.ui.theme.AppTheme
 import com.example.habittracker.viewmodel.MainViewModel
 
+/**
+ * 应用唯一 Activity，承载 Jetpack Compose 整棵 UI 树。
+ *
+ * 主要职责：
+ * - 安装 SplashScreen，等待 [MainViewModel.isReady] 后关闭
+ * - 根据用户偏好切换明/暗主题（Crossfade 过渡）
+ * - 管理 Android 13+ 通知权限的询问流程
+ * - 提供底部三 Tab 导航（今日 / 习惯 / 更多）及子页面路由
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -214,6 +223,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * 应用主导航容器：Scaffold + BottomBar + NavHost。
+ *
+ * 路由表：
+ * - `today`   — 今日打卡页（起始页）
+ * - `habits`  — 习惯管理列表
+ * - `more`    — 积分、奖励、工具
+ * - `add`     — 新建习惯
+ * - `edit/{id}` — 编辑习惯（复用 AddHabitScreen）
+ * - `detail/{id}` — 习惯详情（图表 + 日历）
+ *
+ * @param onHabitSaved 保存习惯后的回调，由 MainActivity 注入权限检查逻辑
+ */
 @Composable
 fun MainNavigation(
     mainViewModel: MainViewModel,
@@ -327,6 +349,12 @@ fun MainNavigation(
     }
 }
 
+/**
+ * 底部 Tab 切换时的导航策略：
+ * - popUpTo 起始页并 saveState，避免 BackStack 无限增长
+ * - launchSingleTop 防止重复实例
+ * - restoreState 恢复 Tab 之前的滚动位置等状态
+ */
 private fun navigateToStart(navController: NavHostController, route: String){
     navController.navigate(route) {
         // 弹出到导航图的起始目的地，避免堆叠大量页面

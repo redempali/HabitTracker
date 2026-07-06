@@ -13,7 +13,21 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * 习惯数据导出工具。
+ *
+ * 将习惯列表写入系统「下载」目录，格式为 Excel 可打开的 HTML 表格
+ *（MIME 类型 `application/vnd.ms-excel`），无需第三方 Excel 库。
+ *
+ * 要求 Android 10（API 29）及以上，通过 MediaStore 写入公共目录。
+ */
 object HabitExportUtil {
+
+    /**
+     * 导出全部习惯到 Downloads 目录。
+     *
+     * @return 成功时包含文件路径提示的 [Result.success]；失败时 [Result.failure]
+     */
     @RequiresApi(Build.VERSION_CODES.Q)
     fun exportHabits(
         context: Context,
@@ -31,6 +45,7 @@ object HabitExportUtil {
         }
     }
 
+    /** 通过 MediaStore 在 Downloads 目录创建新文件条目 */
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun createDownloadsUri(context: Context, fileName: String): Uri {
         val values = ContentValues().apply {
@@ -45,6 +60,7 @@ object HabitExportUtil {
         ) { "无法访问下载目录" }
     }
 
+    /** 生成带表头的 HTML 表格，Excel 可直接打开 */
     private fun writeExcelCompatibleHtml(stream: OutputStream, habits: List<HabitEntity>) {
         val builder = StringBuilder()
         builder.append("<html><head><meta charset=\"UTF-8\"></head><body>")
@@ -63,6 +79,7 @@ object HabitExportUtil {
         stream.write(builder.toString().toByteArray(Charsets.UTF_8))
     }
 
+    /** 转义 HTML 特殊字符，防止习惯名称中的 `<` 等破坏表格结构 */
     private fun escapeHtml(value: String): String {
         return value
             .replace("&", "&amp;")

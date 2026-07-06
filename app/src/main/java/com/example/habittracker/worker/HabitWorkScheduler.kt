@@ -6,31 +6,40 @@ import com.example.habittracker.data.HabitEntity
 import java.util.*
 import java.util.concurrent.TimeUnit
 
+/**
+ * WorkManager 任务调度器，负责为每个习惯注册定时提醒。
+ *
+ * 设计说明：
+ * - 使用 [OneTimeWorkRequest] 而非 PeriodicWorkRequest，以便精确到分钟
+ * - 每个习惯对应唯一任务名 `habit_unique_work_{id}`，更新时 REPLACE 旧任务
+ * - 习惯禁用时调用 [cancelWork] 取消提醒
+ */
 object HabitWorkScheduler {
 
+    /**
+     * 为指定习惯调度下一次提醒。
+     * 若习惯已禁用，则取消现有任务并直接返回。
+     */
     fun schedule(context: Context, habit: HabitEntity) {
         if (!habit.isEnabled) {
             cancelWork(context, habit.id)
             return
         }
 
-        // 计算从现在开始到提醒时间的延迟（毫秒）
         val delay = calculateNextDelay(habit.reminderTime)
 
-        // 构建任务数据
         val data = workDataOf(
             "habitId" to habit.id,
             "habitName" to habit.name
         )
 
-        // 使用 OneTimeWorkRequest 模拟每天循环（比直接用 Periodic 更灵活，可以精确到分钟）
         val workRequest = OneTimeWorkRequestBuilder<HabitReminderWorker>()
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .setInputData(data)
             .addTag("habit_tag_${habit.id}")
             .build()
 
-        // 提交唯一任务：如果已存在则替换（更新时间）
+        // REPLACE 策略：同一习惯重复 schedule 时覆盖旧任务（如修改提醒时间）
         WorkManager.getInstance(context).enqueueUniqueWork(
             "habit_unique_work_${habit.id}",
             ExistingWorkPolicy.REPLACE,
@@ -38,10 +47,18 @@ object HabitWorkScheduler {
         )
     }
 
+    /** 取消某习惯的全部 WorkManager 任务 */
     fun cancelWork(context: Context, habitId: Long) {
         WorkManager.getInstance(context).cancelUniqueWork("habit_unique_work_${habitId}")
     }
 
+    /**
+     * 计算从当前时刻到下一次 [reminderTime] 的毫秒延迟。
+     *
+     * 若今天的提醒时间已过，则目标设为明天同一时刻。
+     *
+     * @param reminderTime 格式 `HH:mm`
+     */
     private fun calculateNextDelay(reminderTime: String): Long {
         val parts = reminderTime.split(":")
         val hour = parts.getOrNull(0)?.toIntOrNull() ?: 8

@@ -9,6 +9,11 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+/**
+ * 核心算法单元测试：周期格式化与连续打卡计算。
+ *
+ * 使用固定日期构造测试数据，验证 [HabitWeekFormatter] 和 [StreakCalculator] 的边界行为。
+ */
 class HabitAlgorithmsTest {
 
     @Test
